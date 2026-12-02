@@ -7,11 +7,14 @@ import XCTest
 private final class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, Data))?
     nonisolated(unsafe) static var requests: [URLRequest] = []
+    /// Each test's session stamps its requests with this id; a late request of an earlier test is ignored.
+    nonisolated(unsafe) static var runID = ""
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        Self.requests.append(request)
-        let (status, body) = Self.handler?(request) ?? (204, Data())
+        let mine = request.value(forHTTPHeaderField: "X-Test-Run") == Self.runID
+        if mine { Self.requests.append(request) }
+        let (status, body) = (mine ? Self.handler?(request) : nil) ?? (204, Data())
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: body)
@@ -36,12 +39,14 @@ final class BusymateEngineTests: XCTestCase {
     private var defaults: UserDefaults!
 
     override func setUp() {
+        StubProtocol.runID = UUID().uuidString
         StubProtocol.requests = []
         StubProtocol.handler = nil
         store = MemoryStore()
         defaults = UserDefaults(suiteName: "ai.busymate.tests." + UUID().uuidString)!
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
+        config.httpAdditionalHeaders = ["X-Test-Run": StubProtocol.runID]
         busymate = Busymate(store: store, defaults: defaults, session: URLSession(configuration: config))
     }
 
