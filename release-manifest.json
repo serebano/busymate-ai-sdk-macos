@@ -1,6 +1,6 @@
 {
   "sdk": "Busymate AI macos",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "identityWire": {
     "v2": 2,
     "v2Build": "2.0.0"
@@ -12,9 +12,18 @@
   ],
   "channel": "desktop_sdk",
   "files": {
-    "Sources/BusymateAI/BusymateAI.swift": "2a2025dd476ad751903f199a1f8ef562bf82bcb2c05ab09dc7b183ea925b9aa9",
+    "Sources/BusymateAI/BusymateAI.swift": "2e34b794ac49c301b0b203d70c2bdbc90b30efeb84049fe49d625456feeb38b6",
     "Sources/BusymateAI/BusymateBridge.swift": "26cae50851a3a2e83b99670107fbda76ef144abecc2a490c9776c01d7693e144",
     "Sources/BusymateAI/BusymateMicrophone.swift": "419630cec81f2bb9ead8ffc0d0db1e4e1aa640a9b35cbc7e622a3325b2b7fdc4",
-    "Sources/BusymateAI/BusymateChat.swift": "8ef786b1e3f8cd15869f8f60cb85ffa5b715932a6104bf91231aefc20cff624d"
-  }
+    "Sources/BusymateAI/BusymateChat.swift": "8ef786b1e3f8cd15869f8f60cb85ffa5b715932a6104bf91231aefc20cff624d",
+    "Sources/BusymateAI/BusymateLaunch.swift": "04e972e7571cd9eb65ecdf6d6a7c739176b3db757dc255b2908dcc4227ad6c8d",
+    "Sources/BusymateAI/BusymateUnread.swift": "744b7bdbaf5894d3e35d1a606f7f637608dcf226324dab58e0fa47de67670471",
+    "Sources/BusymateAI/BusymateUnreadUI.swift": "74d3bb7c0f619c698b0b32320d245c1a1b273038b39096e135920c664842f028",
+    "Sources/BusymateAI/Busymate.swift": "5d3966d12544d0d8af0d154aa7667806948f1799d530cc0cae4873e58ad31669",
+    "Sources/BusymateAI/BusymateOpener.swift": "136172c2fcb7aed87f118c307f4cf9f31bfb9513139bc762b0ca0095cc6cdcf5",
+    "Sources/BusymateAI/BusymateOpenerUI.swift": "fb736454cc73ab9811208f47a5aa21f43cddabe78bd48bf4e685df644ef8a2ca"
+  },
+  "unreadWire": 1,
+  "unreadVersion": "1.0.0",
+  "openersVersion": "1.0.0"
 }

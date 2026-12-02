@@ -12,6 +12,9 @@ struct DemoConfiguration: Equatable {
     // Existing tenant backend session credential, memory only; never a signing/admin key.
     var backendSessionToken = ""
     var microphoneEnabled = true
+    // Follow-ups (badge + bubble) are always on; openers default on (false opts out). Testing previews Testing-status openers.
+    var openersEnabled = true
+    var openersTesting = false
     var handleCloseAction = false
     var closeCallbackEnabled = true
     var authenticationOpen = false

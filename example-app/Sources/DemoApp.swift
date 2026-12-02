@@ -36,7 +36,10 @@ struct DemoRootView: View {
                 }
             }
             .onAppear { session.startIfNeeded() }
-            .tabItem { Text("Chat") }.tag(0)
+            .tabItem { Text(session.chatTabTitle) }.tag(0)
+
+            DemoHomeView(session: session)
+                .tabItem { Text("Home") }.tag(3)
 
             ScrollView { DemoSettingsForm(session: session).padding(20) }
                 .tabItem { Text("Settings") }.tag(1)
@@ -73,6 +76,11 @@ struct DemoSettingsForm: View {
                 Toggle("Enable tap-triggered OS permission (adapter 1.0.0)", isOn: $session.configuration.microphoneEnabled)
                 Text("macOS microphone access: \(session.microphoneStatus)").font(.caption)
                 note("No prompt on page load. Apply installs or removes the adapter; macOS asks only after a dictation/voice tap. Disabled mode denies WebKit media requests.")
+            }
+            section("Follow-ups and openers") {
+                Toggle("Openers (the assistant speaks first on a screen; on by default)", isOn: $session.configuration.openersEnabled)
+                Toggle("Testing mode (preview Testing-status openers; events are test traffic)", isOn: $session.configuration.openersTesting)
+                note("Follow-ups: the badge and bubble on the Home tab follow the unread count the chat reports, also while the chat tab is not shown. Openers: pick a screen on the Home tab; the workspace's Console Openers settings decide what shows.")
             }
             section("Identity — your real app session") {
                 Picker("Mode", selection: $session.configuration.signedIn) {
@@ -119,5 +127,30 @@ struct DemoSettingsForm: View {
     }
     private func note(_ text: String) -> some View {
         Text(text).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The app's own "home" screen: it tells the SDK which screen the person is on and draws the built-in launcher
+/// (round button with the unread badge, follow-up bubble, opener bubbles) in the corner.
+struct DemoHomeView: View {
+    @ObservedObject var session: DemoSession
+    @State private var screen = "Home"
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Home — your app's own screen").font(.headline)
+            Text("A follow-up or an opener for the screen shows as a badge and bubbles on the button at the bottom right. A click opens the Chat tab at the message.")
+                .font(.caption).foregroundColor(.secondary)
+            Picker("Screen", selection: $screen) {
+                ForEach(["Home", "Plans", "Checkout", "Help"], id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.segmented).frame(maxWidth: 420)
+            .onChange(of: screen) { Busymate.shared.setScreen($0) }
+            Text("Unread: \(session.unreadCount)").font(.caption)
+            Spacer()
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .busymateLauncher(title: "Busymate")
+        .onAppear { Busymate.shared.setScreen(screen) }
     }
 }

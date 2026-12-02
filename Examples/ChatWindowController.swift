@@ -20,6 +20,13 @@ final class ChatWindowController: NSWindowController, NSWindowDelegate {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 640),
                               styleMask: [.titled, .closable, .resizable, .miniaturizable],
                               backing: .buffered, defer: false)
+        // Follow-ups + openers (SDK 1.1.0): once at app start `Busymate.shared.configure(.init(assistant: "acme"))`,
+        // then attach BEFORE the first load. The launcher (`.busymateLauncher()` / `BusymateLauncherView`) lives in your main window.
+        chat.attachBusymate()
+        Busymate.shared.onOpenChat = { [weak self] in
+            self?.showWindow(nil)
+            self?.chat.loadOpenerSeedIfAny()
+        }
         window.title = "Support"
         window.contentViewController = BusymateChatViewController(chat: chat)
         super.init(window: window)
@@ -38,6 +45,7 @@ final class ChatWindowController: NSWindowController, NSWindowDelegate {
     func accountChanged() { BusymateBridge.accountChanged() }
 
     func windowWillClose(_ notification: Notification) {
+        Busymate.shared.chatDidClose()
         // Ends the chat document and its media tracks; removes the microphone handler.
         chat.dispose()
     }

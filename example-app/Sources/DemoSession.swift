@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import BusymateAI
 import SwiftUI
 import WebKit
@@ -20,9 +21,12 @@ final class DemoSession: ObservableObject {
     @Published var validationError: String?
     @Published private(set) var chat: BusymateChatController?
     @Published private(set) var microphoneStatus = "unknown"
+    @Published private(set) var unreadCount = 0
+    var chatTabTitle: String { unreadCount > 0 ? "Chat (\(unreadCount))" : "Chat" }
     private var applied = DemoConfiguration()
     private let relay = DemoEventRelay()
     private var activeObserver: NSObjectProtocol?
+    private var followUps: [AnyCancellable] = []
 
     init() {
         relay.session = self
@@ -32,6 +36,19 @@ final class DemoSession: ObservableObject {
             configuration.locale = ""
         }
         refreshMicrophoneStatus()
+        // Follow-ups and openers (SDK 1.1.0): log what the SDK hears; the Home tab draws the launcher.
+        followUps.append(Busymate.shared.unreadPublisher.dropFirst().sink { [weak self] unread in
+            self?.unreadCount = unread.count
+            self?.log("Unread: \(unread.count)\(unread.preview.isEmpty ? "" : " · " + unread.preview)")
+        })
+        followUps.append(Busymate.shared.openerPublisher.dropFirst().sink { [weak self] opener in
+            self?.log(opener.map { "Opener shown on \($0.screen): \($0.messages.count) message(s)" } ?? "Opener cleared")
+        })
+        Busymate.shared.onOpenChat = { [weak self] in
+            guard let self else { return }
+            self.selectedTab = 0
+            self.chat?.loadOpenerSeedIfAny()
+        }
         activeObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshMicrophoneStatus() }
@@ -98,6 +115,10 @@ final class DemoSession: ObservableObject {
                 microphone: applied.microphoneEnabled,
                 configuration: webConfiguration)
             next.onEvent = { [weak self] event in self?.chatEvent(event) }
+            // Follow-ups + openers: configure, then attach BEFORE the chat's first load.
+            Busymate.shared.configure(.init(assistant: valid.assistant, chatURL: valid.chatURL, origins: valid.origins,
+                                            openers: applied.openersEnabled, openersTesting: applied.openersTesting))
+            next.attachBusymate()
             chat = next
             status = applied.signedIn ? "Identified mode — requires your authenticated backend" : "Guest chat"
             log("Installed identity v2 (build \(BusymateBridge.build)); native microphone \(applied.microphoneEnabled ? "enabled" : "disabled")")
@@ -133,6 +154,7 @@ final class DemoSession: ObservableObject {
 
     private func closeChat() {
         chat?.dispose()
+        Busymate.shared.chatDidClose()
         chat = nil
         selectedTab = 1
         status = "Chat closed — Apply or Reload to reopen"

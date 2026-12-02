@@ -1,6 +1,6 @@
 # Busymate AI SDK for macOS — 1.0.4
 
-Official independent macOS Swift package for Busymate AI hosted chat in a native Mac app: a `WKWebView` on AppKit with a SwiftUI wrapper, the frozen identity bridge v2 and the tap-triggered microphone adapter. Install once in your app; hosted chat receives web updates independently.
+Official independent macOS Swift package for Busymate AI hosted chat in a native Mac app: a `WKWebView` on AppKit with a SwiftUI wrapper, the frozen identity bridge v2, the tap-triggered microphone adapter, unread follow-ups (badge and bubble) and openers (the assistant speaks first on a screen). Install once in your app; hosted chat receives web updates independently.
 
 ## Install with Swift Package Manager
 
@@ -41,9 +41,24 @@ Your app target needs:
 1. Read [identity and authentication](docs/identity.md).
 2. Configure the [complete SDK reference](docs/configuration.md).
 3. Follow [microphone and voice integration](docs/microphone.md).
-4. Validate on a real Mac using the acceptance checklist; no OS prompt should occur merely on opening chat.
+4. Add [unread follow-ups](docs/unread.md) and [openers](docs/openers.md) if you want the badge, the bubble and the assistant speaking first.
+5. Validate on a real Mac using the acceptance checklist; no OS prompt should occur merely on opening chat.
 
 When the user taps microphone or voice, chat asks the native adapter; macOS microphone (TCC) permission is requested then. Only an OS grant plus an allowed-origin WebKit media grant permits recording. Denial offers Retry; revoked permission is rechecked; cancelled chat cannot start capture after a late reply.
+
+## Follow-ups and openers (1.1.0)
+
+The chat page and your app talk over one channel, a `WKScriptMessageHandler` named `busymate` (the same shape as the iOS SDK). When the assistant follows up while the chat is closed, your app shows a launcher button with a count badge and a bubble with the first sentence; a click opens the chat at that message. Openers are the assistant speaking first on a screen of your app: bubbles, quick replies and a badge, chosen per screen in the Console. Openers are **on by default** (`openers: false` opts out); the workspace's Console Openers settings decide what shows.
+
+```swift
+Busymate.shared.configure(.init(assistant: "acme"))        // once, at app start
+chat.attachBusymate()                                       // BusymateChatController, before its first load
+Busymate.shared.onOpenChat = { showChatWindow(); chat.loadOpenerSeedIfAny() }
+Busymate.shared.setScreen("Plans")                          // when a screen appears (opener per screen)
+ContentView().busymateLauncher(title: "Acme")               // SwiftUI; AppKit: BusymateLauncherView
+```
+
+The visitor token is kept in the macOS Keychain and `POST /api/chat/unread` runs on configure, when the app becomes active and after the chat closes, so the badge is right even when the chat was never loaded in this run. No new permission, push or background task. Guides: [unread follow-ups](docs/unread.md) and [openers](docs/openers.md). Your own UI works too: `Busymate.shared.unread` (`AsyncStream`), `.unreadPublisher`, `.openers`, `.openerPublisher` and the delegate.
 
 ## Chat URL and channel
 
