@@ -121,6 +121,21 @@ final class BusymateEngineTests: XCTestCase {
         XCTAssertNil(busymate.seededChatURL(base), "the seed is used once")
     }
 
+    func testTheFirstScreenOfAFirstLaunchStillGetsItsOpenerWhenTheTokenArrivesAfterIt() async {
+        // The server only has an opener for a visitor it knows (the request carries the token).
+        StubProtocol.handler = { [openerJSON] request in
+            guard request.url!.path == "/api/openers/v1" else { return (204, Data()) }
+            return request.url!.query?.contains("v=") == true ? (200, Data(openerJSON.utf8)) : (204, Data())
+        }
+        busymate.configure(.init(assistant: "acme"))
+        busymate.setScreen("Plans") // before the chat has said who the visitor is
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertNil(busymate.opener)
+        busymate.acceptVisitorIdentity(token) // the first launch: the token follows the screen
+        await wait("opener shown after the token") { self.busymate.opener != nil }
+        XCTAssertEqual(busymate.opener?.screen, "Plans")
+    }
+
     func testOptingOutMakesNoOpenerRequest() async {
         busymate.configure(.init(assistant: "acme", openers: false))
         busymate.setScreen("Plans")
