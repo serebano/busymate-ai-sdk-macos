@@ -183,6 +183,9 @@ public final class Busymate: NSObject, ObservableObject {
         guard let configuration, BusymateChatMessage.isValidToken(token), store.token(for: configuration.assistant) != token else { return }
         resetOpeners()
         store.save(token, for: configuration.assistant)
+        // A first launch: the chat sends the token after the host set the first screen. Ask again for that screen,
+        // or it would be left without its opener.
+        if openersOn, !screen.isEmpty { loadOpener() }
     }
 
     // MARK: Set-up

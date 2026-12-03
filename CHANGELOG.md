@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+Opener fix (serebano/busymate-ai-src#7676). On a first launch the chat sends the visitor token after the host set the first screen; accepting the new token dropped the opener request and nothing asked again, so that first screen never got its opener. A new visitor token now asks again for the current screen. `BusymateAI.swift` carries the new version; the identity bridge, microphone adapter and `BusymateChat.swift` are unchanged.
+
 ## 1.1.0
 
 Follow-ups (unread badge and bubble) and openers on the Mac, the AppKit/macOS port of the iOS 1.0.6 + 1.1.0 engine (serebano/busymate-ai-src#7676; contract `followups-every-surface-contract.md`). New `Busymate.swift`, `BusymateUnread.swift`, `BusymateUnreadUI.swift`, `BusymateOpener.swift`, `BusymateOpenerUI.swift`, `BusymateLaunch.swift`; `BusymateAI.swift` carries the new version. Identity bridge v2 (build 2.0.0), the microphone adapter and `BusymateChat.swift` are byte-identical to 1.0.4.
