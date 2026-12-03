@@ -109,6 +109,20 @@ public final class Busymate: NSObject, ObservableObject {
     /// The count an opener adds to the launcher badge. It stays after the bubbles are closed, until the chat opens.
     @Published public private(set) var openerBadge = 0
 
+    /// The width in points of the window that hosts your launcher, or nil until measured. `.busymateLauncher()` keeps it current;
+    /// with your own UI call `setWindowWidth(_:)` on every resize.
+    @Published public private(set) var windowWidth: CGFloat?
+
+    /// The opener whose bubbles should be drawn now: `opener`, except nil when the Console asks for badge-only on small
+    /// screens and the window is narrower than 480 points. The badge (`badgeCount`) shows either way.
+    public var bubbleOpener: BusymateOpener? { opener.flatMap { $0.showsBubbles(windowWidth: windowWidth) ? $0 : nil } }
+
+    /// Tell the SDK how wide (points) the window with your launcher is; call it again when the window is resized.
+    public func setWindowWidth(_ width: CGFloat) {
+        guard width.isFinite, width >= 0, width != windowWidth else { return }
+        windowWidth = width
+    }
+
     /// What the launcher badge shows: the unread count, or the opener's message count while that is higher.
     public var badgeCount: Int { max(currentUnread.count, openerBadge) }
 

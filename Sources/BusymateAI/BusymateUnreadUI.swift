@@ -222,7 +222,13 @@ public extension View {
     /// Pin the Busymate launcher (button, badge and follow-up bubble) over this view.
     func busymateLauncher(alignment: Alignment = .bottomTrailing, padding: CGFloat = 16, title: String? = nil,
                           action: (() -> Void)? = nil) -> some View {
-        overlay(alignment: alignment) {
+        // The width of this view stands for the window's: a window under 480 pt shows the badge only when the Console asks for it.
+        background(GeometryReader { proxy in
+            Color.clear
+                .onAppear { Busymate.shared.setWindowWidth(proxy.size.width) }
+                .onChange(of: proxy.size.width) { Busymate.shared.setWindowWidth($0) }
+        })
+        .overlay(alignment: alignment) {
             BusymateLauncher(title: title, action: action).padding(padding)
         }
     }

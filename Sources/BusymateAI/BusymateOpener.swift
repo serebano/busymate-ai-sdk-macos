@@ -44,6 +44,8 @@ public struct BusymateOpener: Equatable, Sendable {
     public let screen: String
     public let limits: BusymateOpenerLimits?
     public let followupsWin: Bool
+    /// The Console's "small screens: badge only". On the desktop a window narrower than 480 points (the web embed's breakpoint)
+    /// is a small screen is a small screen: the bubbles stay hidden and only the launcher badge shows.
     public let smallScreenBadgeOnly: Bool
     public let isTest: Bool
     public let sound: Bool
@@ -64,6 +66,13 @@ public struct BusymateOpener: Equatable, Sendable {
         self.isTest = isTest
         self.sound = sound
     }
+
+    /// Whether the bubbles may show in a window `width` points wide (nil = not measured yet: show). Only the badge shows
+    /// when the Console asks for it on small screens and the window is narrower than 480 points (the web embed's breakpoint).
+    public func showsBubbles(windowWidth width: CGFloat?) -> Bool {
+        guard smallScreenBadgeOnly, let width else { return true }
+        return width >= BusymateOpenerBounds.smallWindowWidth
+    }
 }
 
 /// What the person did with an opener. The raw value is the wire name.
@@ -78,6 +87,8 @@ enum BusymateOpenerBounds {
     static let maxReplyLength = 60
     static let maxScreenLength = 120
     static let maxBytes = 8192
+    /// A window narrower than this many points is a small screen (the web embed uses 480 CSS px).
+    static let smallWindowWidth: CGFloat = 480
     static let timeout: TimeInterval = 8
 }
 

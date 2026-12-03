@@ -219,6 +219,15 @@ final class BusymateOpenerTests: XCTestCase {
         XCTAssertEqual(BusymateOpener.Trigger(kind: .delay, value: 500).value, 60)
         XCTAssertEqual(BusymateOpener.Trigger(kind: .delay, value: -5).value, 0)
     }
+    func testSmallWindowShowsBadgeOnly() {
+        let badgeOnly = BusymateOpener(id: "a", render: "b", messages: ["Hi"], smallScreenBadgeOnly: true)
+        XCTAssertTrue(badgeOnly.showsBubbles(windowWidth: nil), "unmeasured: show")
+        XCTAssertFalse(badgeOnly.showsBubbles(windowWidth: 479))
+        XCTAssertTrue(badgeOnly.showsBubbles(windowWidth: 480))
+        XCTAssertTrue(badgeOnly.showsBubbles(windowWidth: 1200), "resized wider: bubbles return")
+        let plain = BusymateOpener(id: "a", render: "b", messages: ["Hi"])
+        XCTAssertTrue(plain.showsBubbles(windowWidth: 300), "the flag is off")
+    }
     func testConsoleCapsAndTestSeedMetadata() throws {
         let json = #"{"id":"op1","render":"r1","variant_id":"v1","messages":["Hi"],"replies":["Yes"],"trigger":{"kind":"delay","value":0},"caps":{"per_visit":4,"per_week":8,"quiet_days":2,"followups_win":false,"small_screen_badge_only":true},"test":true}"#
         let opener = try XCTUnwrap(BusymateOpenerParser.parse(Data(json.utf8), screen: "Plans & more"))

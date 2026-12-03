@@ -38,7 +38,7 @@ public struct BusymateOpenerBubbles: View {
     }
 
     public var body: some View {
-        let current = fixed ?? busymate.opener
+        let current = fixed ?? busymate.bubbleOpener
         Group {
             if let current {
                 ScrollView(.vertical) {
