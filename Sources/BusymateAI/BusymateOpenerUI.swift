@@ -46,6 +46,7 @@ public struct BusymateOpenerBubbles: View {
                         .padding(4)
                         .background(GeometryReader { proxy in Color.clear.preference(key: BusymateOpenerHeight.self, value: proxy.size.height) })
                 }
+                    .modifier(BusymateUnclippedScroll())
                     .id(current.id)
                     .frame(maxWidth: maxWidth + 8)
                     .frame(height: min(contentHeight, (NSScreen.main?.visibleFrame.height ?? 800) * 0.65))
@@ -103,7 +104,6 @@ public struct BusymateOpenerBubbles: View {
                             .padding(.trailing, index == 0 ? 44 : 14)
                             .frame(maxWidth: maxWidth, alignment: .leading)
                             .background(shape.fill(.regularMaterial))
-                            .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
                             .contentShape(shape)
                         }
                         .buttonStyle(BusymatePressStyle(scale: 0.98))
@@ -124,7 +124,7 @@ public struct BusymateOpenerBubbles: View {
                             .accessibilityLabel(strings.dismiss)
                         }
                     }
-                    .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 4)
+                    .modifier(BusymateBubbleElevation(shape: shape))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -152,6 +152,7 @@ public struct BusymateOpenerBubbles: View {
                         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(nsColor: .windowBackgroundColor)))
                         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1))
                         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .modifier(BusymateBubbleElevation(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), ring: false))
                 }
                 .buttonStyle(BusymatePressStyle(scale: 0.96))
                 .accessibilityHint(busymate.strings.openerReplyHint)
