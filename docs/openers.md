@@ -122,5 +122,5 @@ The native opener stack is bounded to 65% of the screen's visible height; the we
 ## macOS notes
 
 - The SDK is the AppKit port of the iOS 1.1.0 engine; names, caps, events and seeding are identical. The platform value sent to the server is `macos`.
-- There is no `small_screen_badge_only` special case on the Mac: the bubbles always show.
+- Small windows: when the Console turns on "small screens: badge only" (`small_screen_badge_only`), a window narrower than 480 pt shows the badge without the bubbles (the web embed's breakpoint). The badge shows either way.
 - `BusymateChatController.attachBusymate()` installs the channel on the controller's web view before its first load; on your own `WKWebView` call `Busymate.shared.attach(to:)`.
