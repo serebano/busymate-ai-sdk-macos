@@ -19,8 +19,8 @@
     "Sources/BusymateAI/BusymateLaunch.swift": "04e972e7571cd9eb65ecdf6d6a7c739176b3db757dc255b2908dcc4227ad6c8d",
     "Sources/BusymateAI/BusymateUnread.swift": "744b7bdbaf5894d3e35d1a606f7f637608dcf226324dab58e0fa47de67670471",
     "Sources/BusymateAI/BusymateUnreadUI.swift": "74d3bb7c0f619c698b0b32320d245c1a1b273038b39096e135920c664842f028",
-    "Sources/BusymateAI/Busymate.swift": "5d3966d12544d0d8af0d154aa7667806948f1799d530cc0cae4873e58ad31669",
-    "Sources/BusymateAI/BusymateOpener.swift": "136172c2fcb7aed87f118c307f4cf9f31bfb9513139bc762b0ca0095cc6cdcf5",
+    "Sources/BusymateAI/Busymate.swift": "6185732ef84e3b59bbd75bc73663b3fe326d2e1a84fe502362cf4be5e0addcce",
+    "Sources/BusymateAI/BusymateOpener.swift": "f088aab7d4dc747f8346332b439bb5a90868cddbb0e93b6b8c5b33ad8289cfeb",
     "Sources/BusymateAI/BusymateOpenerUI.swift": "fb736454cc73ab9811208f47a5aa21f43cddabe78bd48bf4e685df644ef8a2ca"
   },
   "unreadWire": 1,
