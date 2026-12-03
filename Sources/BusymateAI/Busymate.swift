@@ -396,9 +396,10 @@ public final class Busymate: NSObject, ObservableObject {
             guard let control = heldControl, let variant = control.variantId,
                   var url = URLComponents(url: BusymateLaunch.chatURL(base), resolvingAgainstBaseURL: false) else { return nil }
             heldControl = nil
-            var items = (url.queryItems ?? []).filter { !["opener_held", "opener_page", "opener_test"].contains($0.name) }
+            var items = (url.queryItems ?? []).filter { !["opener_held", "opener_page", "opener_surface", "opener_test"].contains($0.name) }
             items.append(URLQueryItem(name: "opener_held", value: control.id + "." + variant))
             items.append(URLQueryItem(name: "opener_page", value: BusymateOpenerRequest.pageKey(control.screen)))
+            items.append(URLQueryItem(name: "opener_surface", value: "macos"))
             if control.isTest { items.append(URLQueryItem(name: "opener_test", value: "1")) }
             url.queryItems = items
             return url.url

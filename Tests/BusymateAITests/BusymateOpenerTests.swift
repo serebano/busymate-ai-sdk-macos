@@ -154,11 +154,11 @@ final class BusymateOpenerTests: XCTestCase {
         let opener = BusymateOpener(id: "op_1", render: "r9", messages: ["Hi"], quickReplies: ["A", "B"])
         let base = URL(string: "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0")!
         XCTAssertEqual(BusymateOpenerSeed.chatURL(base, opener: opener, reply: nil).absoluteString,
-                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9")
+                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9&opener_surface=macos")
         XCTAssertEqual(BusymateOpenerSeed.chatURL(base, opener: opener, reply: 1).absoluteString,
-                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9&reply=1")
+                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9&reply=1&opener_surface=macos")
         XCTAssertEqual(BusymateOpenerSeed.chatURL(base, opener: opener, reply: 5).absoluteString,
-                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9", "an index that is not a reply is left out")
+                       "https://busymate.ai/chat/w/acme?channel=desktop_sdk&sdkVersion=1.1.0&opener=op_1.r9&opener_surface=macos", "an index that is not a reply is left out")
         let again = BusymateOpenerSeed.chatURL(BusymateOpenerSeed.chatURL(base, opener: opener, reply: 0), opener: opener, reply: nil)
         XCTAssertEqual(again.absoluteString.components(separatedBy: "opener=").count, 2, "an earlier seed is replaced")
         XCTAssertFalse(again.absoluteString.contains("reply="))
@@ -229,6 +229,7 @@ final class BusymateOpenerTests: XCTestCase {
         let items = Dictionary(uniqueKeysWithValues: URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!.map { ($0.name, $0.value ?? "") })
         XCTAssertEqual(items["opener_page"], "screen:Plans & more")
         XCTAssertEqual(items["opener_variant"], "v1")
+        XCTAssertEqual(items["opener_surface"], "macos")
         XCTAssertEqual(items["opener_test"], "1")
         let req = try XCTUnwrap(BusymateOpenerRequest.event(.replied, opener: opener, origin: "https://busymate.ai", assistant: "acme", token: nil, sdkVersion: "1.1.0", replyIndex: 0))
         let event = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(req.httpBody)) as? [String: Any])

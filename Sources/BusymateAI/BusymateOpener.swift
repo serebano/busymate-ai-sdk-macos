@@ -12,7 +12,7 @@ import Foundation
 //   GET  /api/openers/v1?a=<assistant>&p=<screen>&l=<locale>&r=<0|1>&s=macos[&v=<visitor token>]
 //        200 {id, rev, render, variant_id?, messages[1…3], replies[0…4], trigger:{kind,value}} | 204 | 304
 //   POST /api/openers/v1/event  {a, id, render, variant_id?, v?, s, p, e}   e = shown|tapped|replied|dismissed
-//   chat address: …?opener=<id>.<render>[&reply=<index>]
+//   chat address: …?opener=<id>.<render>[&reply=<index>]&opener_surface=macos
 
 /// One opener chosen for a screen.
 public struct BusymateOpener: Equatable, Sendable {
@@ -240,13 +240,15 @@ enum BusymateOpenerSeed {
     /// `base` with `opener=<id>.<render>` (and `reply=<index>` for a tapped quick reply). Earlier seed items are replaced.
     static func chatURL(_ base: URL, opener: BusymateOpener, reply: Int?) -> URL {
         guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return base }
-        var items = (components.percentEncodedQueryItems ?? []).filter { !["opener", "reply", "opener_variant", "opener_page", "opener_test"].contains($0.name) }
+        var items = (components.percentEncodedQueryItems ?? []).filter { !["opener", "reply", "opener_variant", "opener_page", "opener_surface", "opener_test"].contains($0.name) }
         items.append(URLQueryItem(name: "opener", value: "\(opener.id).\(opener.render)"))
         if let reply, reply >= 0, reply < opener.quickReplies.count { items.append(URLQueryItem(name: "reply", value: String(reply))) }
         if let variant = opener.variantId { items.append(URLQueryItem(name: "opener_variant", value: variant)) }
         // Existing values remain encoded; new screen values must be encoded before joining them.
         var page = URLComponents(); page.queryItems = [URLQueryItem(name: "opener_page", value: BusymateOpenerRequest.pageKey(opener.screen))]
         if !opener.screen.isEmpty { items += page.percentEncodedQueryItems ?? [] }
+        // The SDK pins channel=desktop_sdk, so the frame needs the surface to seed (POST /api/openers/v1/seed?s=).
+        items.append(URLQueryItem(name: "opener_surface", value: "macos"))
         if opener.isTest { items.append(URLQueryItem(name: "opener_test", value: "1")) }
         components.percentEncodedQueryItems = items
         return components.url ?? base
