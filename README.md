@@ -1,4 +1,12 @@
-# Busymate AI SDK for macOS — 1.0.4
+# Busymate AI SDK for macOS — 1.1.2
+
+## What it is for
+
+This repository is for developers of **native Mac apps**. With it, your app shows your Busymate AI assistant's chat inside its own window. People ask in your app; the assistant answers from what you gave it about your business, and your team can take over the conversation. If your users sign in to your app, the chat can know who they are.
+
+You need a Busymate AI workspace. [Try it with your website address](https://busymate.ai/try?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-macos), without signing up.
+
+## What is in it
 
 Official independent macOS Swift package for Busymate AI hosted chat in a native Mac app: a `WKWebView` on AppKit with a SwiftUI wrapper, the frozen identity bridge v2, the tap-triggered microphone adapter, unread follow-ups (badge and bubble) and openers (the assistant speaks first on a screen). Install once in your app; hosted chat receives web updates independently.
 
@@ -8,10 +16,10 @@ In Xcode, File → Add Package Dependencies, use:
 
 `https://github.com/serebano/busymate-ai-sdk-macos.git`
 
-Choose **Exact Version 1.0.4** and add the `BusymateAI` product to your app target. Requires macOS 12+ and Swift tools 5.9+ (Swift 5 language mode). In a package manifest:
+Choose **Exact Version 1.1.2** and add the `BusymateAI` product to your app target. Requires macOS 12+ and Swift tools 5.9+ (Swift 5 language mode). In a package manifest:
 
 ```swift
-.package(url: "https://github.com/serebano/busymate-ai-sdk-macos.git", exact: "1.0.4")
+.package(url: "https://github.com/serebano/busymate-ai-sdk-macos.git", exact: "1.1.2")
 // In your target's dependencies:
 .product(name: "BusymateAI", package: "busymate-ai-sdk-macos")
 ```
@@ -73,8 +81,8 @@ Open `example-app/BusymateSDKExample.xcodeproj`, select the `BusymateSDKExample`
 `BusymateMicrophone.swift` (microphone adapter 1.0.0, wire 1) ships in this SDK and is attached to every GitHub release, with `SHA256SUMS`:
 
 - Latest release: https://github.com/serebano/busymate-ai-sdk-macos/releases/latest/download/BusymateMicrophone.swift
-- Pinned, SDK 1.0.4: https://github.com/serebano/busymate-ai-sdk-macos/releases/download/1.0.4/BusymateMicrophone.swift
-- Checksums: https://github.com/serebano/busymate-ai-sdk-macos/releases/download/1.0.4/SHA256SUMS (`shasum -a 256 -c SHA256SUMS --ignore-missing`)
+- Pinned, SDK 1.1.2: https://github.com/serebano/busymate-ai-sdk-macos/releases/download/1.1.2/BusymateMicrophone.swift
+- Checksums: https://github.com/serebano/busymate-ai-sdk-macos/releases/download/1.1.2/SHA256SUMS (`shasum -a 256 -c SHA256SUMS --ignore-missing`)
 
 The SDK installs the adapter itself; the standalone file is for audit and vendoring.
 
@@ -86,6 +94,21 @@ Every release attaches each `adapterAssets` file from [release-manifest.json](re
 
 ## Versions and ownership
 
-Platform distribution 1.0.4 is distinct from identity wire 2/build 2.0.0 and microphone wire 1/adapter 1.0.0. The macOS bridge is the AppKit port of the iOS file: the same envelope, operations, errors, events and origin rules, with `platform: "macos"` in `hello`. There is no legacy v1 identity bridge on macOS. The [release manifest](release-manifest.json) pins the source hashes. This repository is canonical for macOS SDK releases. Frozen web/shared contracts remain owned by the hosted product.
+Platform distribution 1.1.2 is distinct from identity wire 2/build 2.0.0 and microphone wire 1/adapter 1.0.0. The macOS bridge is the AppKit port of the iOS file: the same envelope, operations, errors, events and origin rules, with `platform: "macos"` in `hello`. There is no legacy v1 identity bridge on macOS. The [release manifest](release-manifest.json) pins the source hashes. This repository is canonical for macOS SDK releases. Frozen web/shared contracts remain owned by the hosted product.
 
 Run `bash scripts/check-macos.sh` on a Mac with Xcode. It verifies the manifest, builds the package, runs the SDK unit tests and typechecks the AppKit sample. It does not certify OS permission dialogs, App Store or notarized distribution, or your backend integration. See the [changelog](CHANGELOG.md) and the [v2 wire contract](CONTRACT-v2.md).
+
+## Part of Busymate AI
+
+[Busymate AI](https://busymate.ai?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-macos) gives a business its own AI assistant. It answers customers on the website, in messaging apps, by email and inside the business's own apps, and hands over to a person when one is needed. The product itself is closed source; these are its public repositories:
+
+- **Start here:** [busymate-ai](https://github.com/serebano/busymate-ai), with what the product is, issues and discussions
+- **SDKs:** [Web](https://github.com/serebano/busymate-ai-sdk-web) · [iOS](https://github.com/serebano/busymate-ai-sdk-ios) · [Android](https://github.com/serebano/busymate-ai-sdk-android) · **macOS** (this one) · [Windows](https://github.com/serebano/busymate-ai-sdk-windows) · [Linux](https://github.com/serebano/busymate-ai-sdk-linux) · [Electron](https://github.com/serebano/busymate-ai-sdk-electron) · [Tauri](https://github.com/serebano/busymate-ai-sdk-tauri) · [Verify](https://github.com/serebano/busymate-ai-sdk-verify)
+- **Plugins for AI apps:** [Claude](https://github.com/serebano/busymate-ai-plugin-anthropic) · [ChatGPT and Codex](https://github.com/serebano/busymate-ai-plugin-openai)
+- **Integrations and apps:** [Shopify app](https://github.com/serebano/busymate-ai-connector-shopify) · [Desktop app downloads](https://github.com/serebano/busymate-ai-desktop)
+
+[Documentation](https://busymate.ai/docs?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-macos) · [SDK overview](https://busymate.ai/docs/guides/sdks?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-macos) · [Report a problem](https://github.com/serebano/busymate-ai/issues/new/choose)
+
+## License
+
+[MIT](LICENSE)
